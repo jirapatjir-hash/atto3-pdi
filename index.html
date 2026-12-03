@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b7a75">
+<title>ตรวจรับรถ ATTO 3 Premium</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky progress bar, collapsible category sections, one card per check item with 3 big tap targets */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --fg:#17212b; --muted:#5d6b78; --line:#dde3e8;
+  --accent:#0b7a75; --accent-fg:#ffffff;
+  --ok:#1d7a3e; --ok-bg:#dff3e5; --bad:#b3261e; --bad-bg:#fbe2df; --wait:#8a5a00; --wait-bg:#fdeec9;
+  --font:"Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f161c; --surface:#18222b; --fg:#e6edf3; --muted:#93a3b1; --line:#2b3945;
+  --accent:#3fc1ba; --accent-fg:#06201e;
+  --ok:#6fd392; --ok-bg:#16361f; --bad:#ff8f86; --bad-bg:#40191a; --wait:#f2c25c; --wait-bg:#3b2d0c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --surface:#18222b; --fg:#e6edf3; --muted:#93a3b1; --line:#2b3945;
+  --accent:#3fc1ba; --accent-fg:#06201e;
+  --ok:#6fd392; --ok-bg:#16361f; --bad:#ff8f86; --bad-bg:#40191a; --wait:#f2c25c; --wait-bg:#3b2d0c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+.wrap{max-width:640px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);
+  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.top-in{max-width:640px;margin:0 auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:17px;line-height:1.3;margin:0;font-weight:700}
+.pct{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);font-size:17px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:8px 0 6px}
+.bar i{display:block;height:100%}
+.bar .b-ok{background:var(--ok)} .bar .b-bad{background:var(--bad)} .bar .b-wait{background:var(--wait)}
+.stats{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip{padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.chip.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.chip.wait{background:var(--wait-bg);color:var(--wait);border-color:transparent}
+.verdict{margin:14px 0 0;padding:12px 14px;border-radius:10px;font-weight:500;background:var(--surface);border:1px solid var(--line)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.verdict.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.verdict.wait{background:var(--wait-bg);color:var(--wait);border-color:transparent}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.link{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;padding:8px 4px;min-height:40px;cursor:pointer}
+details.cat{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px;font-weight:700;min-height:52px}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary .name{flex:1;min-width:0}
+details.cat>summary .cnt{font-weight:500;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+details.cat>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+details.cat[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.item{padding:12px 14px;border-top:1px solid var(--line)}
+.item.s-ok{background:color-mix(in srgb,var(--ok-bg) 45%,var(--surface))}
+.item.s-bad{background:color-mix(in srgb,var(--bad-bg) 60%,var(--surface))}
+.item.s-wait{background:color-mix(in srgb,var(--wait-bg) 55%,var(--surface))}
+.item[hidden]{display:none}
+.nm{display:flex;gap:8px;align-items:flex-start}
+.no{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;min-width:24px;padding-top:2px}
+.tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.hi{display:inline-block;font-size:11px;font-weight:700;color:var(--bad);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.how{color:var(--muted);font-size:13px;margin:2px 0 0 32px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0 32px}
+.acts button{font:inherit;font-size:14px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.acts button[aria-pressed="true"].ok{background:var(--ok);border-color:var(--ok);color:var(--surface);font-weight:700}
+.acts button[aria-pressed="true"].bad{background:var(--bad);border-color:var(--bad);color:var(--surface);font-weight:700}
+.acts button[aria-pressed="true"].wait{background:var(--wait);border-color:var(--wait);color:var(--surface);font-weight:700}
+.sub{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0 32px}
+.nbtn,.abtn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.nbtn.has,.abtn.has{color:var(--accent);border-color:var(--accent)}
+.abtn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.att{display:grid;grid-template-columns:repeat(auto-fill,104px);gap:8px;margin:8px 0 0 32px}
+.att:empty{display:none}
+#docAtt{margin-left:0}
+.at{position:relative;min-width:0}
+.th{display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--bg);max-width:100%}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.fl{display:block;grid-column:1/-1;padding:10px 44px 10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--accent);overflow-wrap:anywhere;text-decoration:underline;background:var(--surface)}
+.at:has(.fl){grid-column:1/-1}
+.xdel{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:15px;cursor:pointer}
+.at:has(.fl) .xdel{top:50%;transform:translateY(-50%);background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.cf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.cf button{font:inherit;font-size:13px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.cf button.danger{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.amsg{margin:8px 0 0 32px;font-size:13px;color:var(--muted)}
+.amsg.err{color:var(--bad)}
+#docMsg{margin-left:0}
+.sync{font-size:12px;color:var(--muted);margin-top:4px}
+.sync.err,.sync.off{color:var(--bad)}
+.nofile{display:grid;place-items:center;height:100%;font-size:12px;color:var(--muted);padding:6px;text-align:center}
+textarea{display:block;width:calc(100% - 32px);margin:8px 0 0 32px;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.info{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.info h2{font-size:15px;margin:0 0 10px}
+.fld{display:grid;gap:4px;margin-bottom:10px}
+.fld label{font-size:12.5px;color:var(--muted)}
+.fld input{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:44px;width:100%}
+.foot{margin:20px 0 0;color:var(--muted);font-size:12.5px}
+.reset{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.reset button.danger{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--bad);background:var(--bad);color:var(--surface);cursor:pointer}
+.empty{padding:14px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <div class="row"><h1>ตรวจรับ BYD ATTO 3 Premium</h1><span class="pct" id="pct">0%</span></div>
+  <div class="bar" aria-hidden="true"><i class="b-ok" id="bOk"></i><i class="b-wait" id="bWait"></i><i class="b-bad" id="bBad"></i></div>
+  <div class="stats" id="stats"></div>
+  <div class="sync" id="sync" role="status"></div>
+</div></header>
+
+<div class="wrap">
+  <div class="verdict" id="verdict"></div>
+
+  <details class="info" id="infoBox">
+    <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">ข้อมูลรถ (กรอกก่อนเริ่มตรวจ)</summary>
+    <div id="fields" style="margin-top:8px"></div>
+  </details>
+
+  <details class="info" id="docBox">
+    <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px">เอกสารประกอบ <span id="docCnt" style="font-weight:500;color:var(--muted);font-size:13px"></span></summary>
+    <p class="foot" style="margin:4px 0 8px">ใบเสนอราคา สัญญาซื้อขาย กรมธรรม์ ใบกำกับภาษี แนบได้เป็นรูปภาพหรือ PDF ไฟล์ละไม่เกิน 20 MB</p>
+    <div class="att" id="docAtt"></div>
+    <p class="amsg" id="docMsg" role="status" hidden></p>
+    <p class="foot" id="attHint" hidden></p>
+    <div class="sub" style="margin-left:0"><button type="button" class="abtn main" id="docBtn" hidden>แนบเอกสาร</button></div>
+  </details>
+
+  <noscript><p class="foot">ต้องเปิด JavaScript เพื่อใช้งานหน้านี้</p></noscript>
+  <input type="file" id="fpick" accept="image/*,application/pdf" multiple hidden>
+
+  <div class="tools">
+    <div class="seg" role="group" aria-label="กรองรายการ">
+      <button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button>
+      <button type="button" data-f="todo" aria-pressed="false">ยังไม่ตรวจ</button>
+      <button type="button" data-f="bad" aria-pressed="false">ไม่ผ่าน/รอแก้</button>
+      <button type="button" data-f="high" aria-pressed="false">สำคัญสูง</button>
+    </div>
+  </div>
+
+  <div id="cats"></div>
+
+  <div class="reset" id="resetRow"></div>
+  <p class="foot">ผลที่ติ๊กและไฟล์แนบบันทึกบนระบบกลาง ทุกเครื่องที่เปิดลิงก์นี้เห็นตรงกัน และใครมีลิงก์ก็แก้ไขได้ จึงไม่ควรแชร์ลิงก์ให้คนนอกครอบครัว ตรวจกลางแจ้งตอนกลางวัน รถต้องแห้งและสะอาด และขอทดลองขับก่อนเซ็นรับรถ อุปกรณ์บางรายการอาจต่างตามล็อตและโปรโมชั่น ให้เทียบกับใบจองด้วย</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const DATA = [{"t": "1. เอกสารและข้อมูลรถ", "i": [{"n": "เลขตัวถัง (VIN) ตรงกับสัญญาซื้อขายและเล่มทะเบียน", "h": "เทียบ VIN ที่คอนโซลหน้า / ขอบประตูคนขับ กับเอกสารทุกใบ", "p": "สูง"}, {"n": "ใบกำกับภาษี / ใบเสร็จรับเงิน ถูกต้องครบถ้วน", "h": "ชื่อ-ที่อยู่-ยอดเงิน ตรงกับที่ตกลง", "p": "สูง"}, {"n": "สมุดคู่มือรับประกัน + สมุดบันทึกการเข้าศูนย์", "h": "มีประทับตราวันเริ่มรับประกัน", "p": "สูง"}, {"n": "คู่มือการใช้งานรถ (Owner's Manual)", "h": "ครบชุด ภาษาที่อ่านได้", "p": "กลาง"}, {"n": "กรมธรรม์ประกันภัย + พ.ร.บ.", "h": "ตรวจวันคุ้มครอง ทุนประกัน ผู้รับผลประโยชน์", "p": "สูง"}, {"n": "เงื่อนไขรับประกันแบตเตอรี่ระบุชัดเจน", "h": "ปี/ระยะทาง และเงื่อนไขการเสื่อมสภาพ", "p": "สูง"}, {"n": "เอกสารจดทะเบียน / ป้ายแดง ถูกต้อง", "h": "ตรวจวันหมดอายุป้ายแดง", "p": "สูง"}, {"n": "สติกเกอร์วันที่ผลิตที่ขอบประตู", "h": "ไม่ควรเป็นรถค้างสต็อกนานผิดปกติ", "p": "กลาง"}, {"n": "รายการของแถม/ส่วนลด ตรงกับที่ตกลงเป็นลายลักษณ์อักษร", "h": "เทียบกับใบจอง", "p": "สูง"}, {"n": "แอป BYD / บัญชีผู้ใช้ ผูกกับรถคันนี้เรียบร้อย", "h": "ล็อกอินแล้วเห็นสถานะรถจริง", "p": "กลาง"}]}, {"t": "2. ภายนอก – ตัวถังและสี", "i": [{"n": "สีตัวถังเสมอกันทุกชิ้น ไม่มีเหลื่อมเฉดสี", "h": "ยืนมองเฉียงกับแสง เทียบฝากระโปรง-ประตู-แก้ม", "p": "สูง"}, {"n": "ไม่มีรอยขีดข่วน รอยบิ่น รอยชน", "h": "ตรวจทุกแผง รวมใต้มือจับและขอบล่าง", "p": "สูง"}, {"n": "ไม่มีรอยบุบ/คลื่นบนแผ่นโลหะ", "h": "มองสะท้อนเส้นตรง เช่น ขอบหลังคาโรงรถ", "p": "สูง"}, {"n": "ร่องรอยต่อระหว่างแผง (Panel Gap) เท่ากันทั้งสองฝั่ง", "h": "วัดด้วยสายตา/นิ้ว ซ้าย-ขวาต้องเท่ากัน", "p": "กลาง"}, {"n": "ฝากระโปรงหน้า เปิด-ปิด-ล็อกสนิท", "h": "ลองเปิดปิด 2-3 ครั้ง", "p": "กลาง"}, {"n": "ฝาท้ายไฟฟ้า เปิด/ปิดได้ปกติ และหยุดค้างตำแหน่ง", "h": "ทดสอบจากปุ่มในรถ รีโมท และปุ่มที่ฝาท้าย", "p": "สูง"}, {"n": "ฝาช่องชาร์จ เปิด-ปิด-ล็อกได้ปกติ ไม่มีรอยแตก", "h": "ทดสอบจากหน้าจอและปุ่มกด", "p": "สูง"}, {"n": "ยางขอบประตูทุกบานครบ ไม่ฉีกขาด ไม่หลุด", "h": "ลูบตรวจรอบวงกบ", "p": "กลาง"}, {"n": "ประตูทุกบานปิดสนิท เสียงปิดเหมือนกันทุกบาน", "h": "ปิดทีละบานฟังเสียง", "p": "กลาง"}, {"n": "ไม่มีคราบกาว คราบสี หรือฝุ่นสีเกาะบนตัวถัง", "h": "ตรวจขอบกระจกและซุ้มล้อ", "p": "ต่ำ"}, {"n": "สัญลักษณ์/โลโก้/สติกเกอร์รุ่น ติดตรงตำแหน่ง ไม่เบี้ยว", "h": "", "p": "ต่ำ"}, {"n": "ใต้ท้องรถ/กันชนล่าง ไม่มีรอยครูด", "h": "ก้มส่องหรือใช้ไฟฉายมือถือ", "p": "กลาง"}]}, {"t": "3. กระจก ไฟส่องสว่าง และกระจกมองข้าง", "i": [{"n": "กระจกบังลมหน้า-หลัง ไม่มีรอยร้าว รอยบิ่น รอยขีด", "h": "ส่องมุมเฉียงกับแสง", "p": "สูง"}, {"n": "กระจกหน้าต่างทุกบาน ขึ้น-ลง ได้ปกติ ไม่มีเสียงผิดปกติ", "h": "ทดสอบทั้งจากฝั่งคนขับและปุ่มแต่ละบาน", "p": "สูง"}, {"n": "ระบบ Auto Up/Down และระบบกันหนีบทำงาน", "h": "ลองใช้วัตถุนุ่มทดสอบกันหนีบ", "p": "สูง"}, {"n": "ไฟหน้า LED / ไฟสูง-ต่ำ ทำงานครบ ความสว่างเท่ากัน", "h": "เปิดส่องกำแพง", "p": "สูง"}, {"n": "ไฟ DRL / ไฟหรี่ / ไฟเลี้ยว หน้า-หลัง-ข้าง ครบทุกดวง", "h": "ให้คนช่วยดูรอบคัน", "p": "สูง"}, {"n": "ไฟเบรก 3 ดวง และไฟถอยหลังติดครบ", "h": "เหยียบเบรก / เข้าเกียร์ R", "p": "สูง"}, {"n": "ไฟตัดหมอกหลัง และไฟฉุกเฉิน (ผ่าหมาก) ทำงาน", "h": "", "p": "กลาง"}, {"n": "ไม่มีฝ้า/ไอน้ำ หรือเศษวัสดุภายในโคมไฟ", "h": "ส่องดูในโคมทั้งหน้าและท้าย", "p": "กลาง"}, {"n": "กระจกมองข้างพับ-กางไฟฟ้าได้ และปรับมุมได้ทั้งสองฝั่ง", "h": "ทดสอบจากสวิตช์ในรถ", "p": "สูง"}, {"n": "ที่ปัดน้ำฝนหน้า-หลัง ปัดสะอาด ไม่มีเสียงครูด + ฉีดน้ำได้ทุกหัว", "h": "ทดสอบทุกระดับความเร็ว", "p": "สูง"}]}, {"t": "4. ล้อและยาง", "i": [{"n": "ยางทั้ง 4 เส้น ยี่ห้อ/รุ่น/ขนาด เดียวกัน", "h": "ดูที่แก้มยาง", "p": "สูง"}, {"n": "สัปดาห์/ปีที่ผลิตยาง (DOT) ไม่เก่าเกิน 1 ปี และใกล้เคียงกันทุกเส้น", "h": "เลข 4 หลักท้ายรหัส DOT", "p": "สูง"}, {"n": "ดอกยางเต็ม ไม่มีรอยบาด รอยปูด หรือรอยซ่อม", "h": "ตรวจทั้งด้านนอกและด้านใน", "p": "สูง"}, {"n": "ลมยางเท่ากันและตรงตามสเปกที่ขอบประตู", "h": "วัดด้วยเกจ หรือดูจากหน้าจอ TPMS", "p": "สูง"}, {"n": "ล้ออัลลอยด์ไม่มีรอยครูด รอยบิ่น ฝาครอบดุมครบ", "h": "ตรวจทั้ง 4 วง", "p": "กลาง"}, {"n": "ระบบวัดลมยาง (TPMS) แสดงค่าครบทั้ง 4 ล้อบนหน้าจอ", "h": "", "p": "สูง"}, {"n": "ชุดอุปกรณ์ซ่อมยาง / ปั๊มลม / น็อตล็อกล้อ ครบ", "h": "ตรวจใต้พื้นห้องเก็บของท้าย", "p": "สูง"}]}, {"t": "5. ภายในห้องโดยสาร", "i": [{"n": "เบาะหนังไม่มีรอยขีด รอยเปื้อน รอยเย็บหลุด", "h": "ตรวจทั้งเบาะหน้า-หลัง และด้านข้าง", "p": "สูง"}, {"n": "เบาะคนขับปรับไฟฟ้าได้ทุกทิศทาง และจำตำแหน่งได้ (ถ้ามี)", "h": "ทดสอบทุกปุ่ม", "p": "สูง"}, {"n": "เบาะผู้โดยสารหน้าและเบาะหลังพับ/ปรับเอนได้ปกติ", "h": "", "p": "กลาง"}, {"n": "พรมปูพื้น / พรมท้ายรถ ครบและเข้ารูป", "h": "", "p": "ต่ำ"}, {"n": "เพดาน เสา A/B/C และแผงประตู ไม่มีรอยเปื้อนหรือหลุดล่อน", "h": "", "p": "กลาง"}, {"n": "หลังคาซันรูฟพาโนรามิก เปิด-ปิด-ยกได้ปกติ ไม่มีเสียงดัง", "h": "ทดสอบเปิดปิดจนสุด 2 รอบ", "p": "สูง"}, {"n": "ม่านบังแดดซันรูฟเลื่อนได้เรียบ ไม่ติดขัด", "h": "", "p": "กลาง"}, {"n": "แผงบังแดด + กระจกแต่งหน้า + ไฟส่องสว่าง ใช้งานได้", "h": "ทั้งสองฝั่ง", "p": "ต่ำ"}, {"n": "ไฟในห้องโดยสาร ไฟอ่านแผนที่ ไฟ Ambient ทำงานครบ", "h": "ลองเปลี่ยนสี Ambient จากหน้าจอ", "p": "กลาง"}, {"n": "ที่วางแก้ว กล่องคอนโซล ช่องเก็บของ เปิด-ปิดปกติ", "h": "", "p": "ต่ำ"}, {"n": "พวงมาลัยปรับระดับได้ ไม่มีรอย และปุ่มครบ", "h": "", "p": "กลาง"}, {"n": "ไม่มีกลิ่นผิดปกติ (กลิ่นเหม็นอับ กลิ่นน้ำ กลิ่นไหม้)", "h": "ปิดประตูนั่งในรถ 2-3 นาที", "p": "สูง"}]}, {"t": "6. ระบบ Infotainment และการเชื่อมต่อ", "i": [{"n": "จอกลางหมุนได้ทั้งแนวตั้ง-แนวนอน ลื่นไหล ไม่มีเสียงดัง", "h": "หมุนกลับไปกลับมา 2-3 ครั้ง", "p": "สูง"}, {"n": "หน้าจอไม่มี Dead Pixel รอยขีด หรือจุดด่าง", "h": "เปิดพื้นหลังสีขาวและสีดำดู", "p": "สูง"}, {"n": "ทัชสกรีนตอบสนองทุกจุดของหน้าจอ", "h": "ลากนิ้วทั่วหน้าจอ", "p": "สูง"}, {"n": "จอแสดงผลหน้าคนขับ (Digital Cluster) แสดงครบ ไม่มีไฟเตือนค้าง", "h": "ตรวจไฟเตือนทั้งหมดดับหลังสตาร์ท", "p": "สูง"}, {"n": "Apple CarPlay / Android Auto เชื่อมต่อได้", "h": "ทดสอบด้วยมือถือจริง", "p": "สูง"}, {"n": "Bluetooth เชื่อมต่อโทรศัพท์ โทรเข้า-ออก เสียงชัด", "h": "ทดสอบโทรจริง 1 สาย", "p": "กลาง"}, {"n": "ลำโพงทุกตัวมีเสียง ไม่แตก ไม่มีเสียงซ่า", "h": "ปรับ Balance/Fader ไล่ทีละตัว", "p": "สูง"}, {"n": "วิทยุ FM/AM รับสัญญาณได้ปกติ", "h": "", "p": "ต่ำ"}, {"n": "ระบบนำทาง / อินเทอร์เน็ตในรถ ใช้งานได้", "h": "", "p": "กลาง"}, {"n": "สั่งงานด้วยเสียง (Hi BYD) ตอบสนองได้", "h": "ลองสั่งเปิดแอร์/เปิดซันรูฟ", "p": "กลาง"}]}, {"t": "7. ระบบไฟฟ้าและอุปกรณ์อำนวยความสะดวก", "i": [{"n": "แอร์เย็นเร็ว ลมแรงทุกระดับ ทุกช่องลม", "h": "เปิดแรงสุด 5 นาที", "p": "สูง"}, {"n": "ระบบแอร์อัตโนมัติ / โหมดฟอกอากาศ ทำงานปกติ", "h": "", "p": "กลาง"}, {"n": "ไล่ฝ้ากระจกหน้าและหลัง (เส้นไล่ฝ้า) ทำงาน", "h": "ดูไฟสัญญาณบนปุ่ม", "p": "กลาง"}, {"n": "ช่องชาร์จ USB / Type-C / ที่ชาร์จไร้สาย จ่ายไฟได้ทุกจุด", "h": "ทดสอบด้วยมือถือจริง", "p": "สูง"}, {"n": "กุญแจรีโมททั้ง 2 ดอก + บัตร NFC ใช้งานได้ครบ", "h": "ทดสอบล็อก/ปลดล็อก/เปิดท้าย ทุกดอก", "p": "สูง"}, {"n": "ระบบ Keyless Entry และปุ่ม Start/Stop ทำงานปกติ", "h": "", "p": "สูง"}, {"n": "กล้องมองรอบคัน 360 องศา ภาพคมชัด ไม่มีเส้นรบกวน ต่อภาพตรง", "h": "ตรวจทั้ง 4 มุมกล้อง", "p": "สูง"}, {"n": "เซ็นเซอร์กะระยะหน้า-หลัง ดังปกติ", "h": "ทดสอบกับกำแพง/คน", "p": "สูง"}, {"n": "ที่ชาร์จไร้สายไม่ร้อนผิดปกติ และชาร์จเข้าจริง", "h": "", "p": "กลาง"}, {"n": "ระบบล็อกรถอัตโนมัติ / ไฟส่องสว่างต้อนรับ ทำงาน", "h": "", "p": "ต่ำ"}]}, {"t": "8. ระบบ EV – แบตเตอรี่และการชาร์จ", "i": [{"n": "% แบตเตอรี่ (SOC) ขณะรับรถ อยู่ในระดับที่เหมาะสม", "h": "ควรไม่ต่ำกว่า 50% และบันทึกค่าไว้", "p": "สูง"}, {"n": "ระยะทางที่วิ่งได้ (Range) แสดงผลสมเหตุสมผลกับ % แบต", "h": "เทียบกับสเปกรุ่น", "p": "สูง"}, {"n": "ไม่มีไฟเตือนระบบไฟฟ้าแรงสูง / ระบบขับเคลื่อนขึ้นหน้าจอ", "h": "ตรวจหลังเปิดระบบ", "p": "สูง"}, {"n": "สายชาร์จ AC (Mode 2 / Mode 3) ครบตามรายการ ไม่มีรอยชำรุด", "h": "ตรวจหัวปลั๊กและสายทั้งเส้น", "p": "สูง"}, {"n": "ทดลองเสียบชาร์จ AC ที่โชว์รูม แล้วเริ่มชาร์จได้จริง", "h": "ดูว่าไฟสถานะที่ช่องชาร์จติดปกติ", "p": "สูง"}, {"n": "ทดลองชาร์จ DC Fast Charge (ถ้ามีหัวชาร์จที่โชว์รูม)", "h": "ดูกำลังไฟที่เข้าได้จริง", "p": "สูง"}, {"n": "ตั้งค่าจำกัดการชาร์จ / ตั้งเวลาชาร์จ ผ่านหน้าจอได้", "h": "", "p": "กลาง"}, {"n": "ฟังก์ชัน V2L (จ่ายไฟออก) พร้อมอะแดปเตอร์ ใช้งานได้", "h": "ทดสอบเสียบอุปกรณ์ไฟฟ้าจริง", "p": "สูง"}, {"n": "ล็อก/ปลดล็อกหัวชาร์จ ขณะเสียบ ทำงานปกติ", "h": "", "p": "กลาง"}, {"n": "สอบถามและจดบันทึกวิธีใช้งานฉุกเฉิน (ตัดไฟแรงสูง/ลากจูง)", "h": "ให้พนักงานสาธิต", "p": "กลาง"}]}, {"t": "9. ระบบความปลอดภัยและ ADAS", "i": [{"n": "เข็มขัดนิรภัยทุกตำแหน่ง ดึง-ล็อก-ดีดกลับ ปกติ", "h": "ทดสอบทุกเส้น รวมเบาะกลางหลัง", "p": "สูง"}, {"n": "ไฟเตือนถุงลมนิรภัย (SRS) ดับหลังสตาร์ท", "h": "ถ้าค้างติด = ห้ามรับรถ", "p": "สูง"}, {"n": "จุดยึดเบาะเด็ก ISOFIX ครบและใช้งานได้", "h": "", "p": "กลาง"}, {"n": "เบรกมือไฟฟ้า (EPB) และ Auto Hold ทำงานปกติ", "h": "ทดสอบบนทางลาดเล็กน้อย", "p": "สูง"}, {"n": "ระบบครูซคอนโทรลแบบปรับความเร็วอัตโนมัติ (ACC) ตั้งค่าได้", "h": "ทดสอบตอนทดลองขับ", "p": "สูง"}, {"n": "ระบบช่วยควบคุมรถในเลน (LKA/LDW) ทำงานและปิดได้", "h": "", "p": "กลาง"}, {"n": "ระบบเตือนจุดอับสายตา (BSD) และเตือนขณะถอยหลัง (RCTA)", "h": "", "p": "กลาง"}, {"n": "ระบบเบรกฉุกเฉินอัตโนมัติ (AEB) ไม่มีไฟเตือนผิดปกติ", "h": "ตรวจสถานะในเมนู ADAS", "p": "สูง"}, {"n": "กล้องหน้า/เรดาร์ ไม่มีรอยบังหรือสิ่งสกปรก", "h": "", "p": "กลาง"}, {"n": "สอบถามตำแหน่งปุ่มฉุกเฉิน / วิธีเปิดประตูเมื่อไฟดับ", "h": "ให้พนักงานสาธิต", "p": "สูง"}]}, {"t": "10. ทดลองขับ (ขอทดลองขับก่อนเซ็นรับรถ)", "i": [{"n": "สตาร์ทระบบพร้อมใช้งานทันที ไม่มีเสียงหรืออาการผิดปกติ", "h": "", "p": "สูง"}, {"n": "เข้าเกียร์ D / R / N / P ลื่นไหล ไม่กระตุก", "h": "", "p": "สูง"}, {"n": "อัตราเร่งต่อเนื่อง ไม่มีอาการสะดุดหรือกำลังตก", "h": "เร่งแซงสั้นๆ", "p": "สูง"}, {"n": "ไม่มีเสียงผิดปกติจากช่วงล่างเวลาผ่านลูกระนาด", "h": "ขับผ่านรอยต่อถนน", "p": "สูง"}, {"n": "พวงมาลัยตรง ไม่ดึงซ้าย-ขวา เมื่อปล่อยมือบนทางตรง", "h": "ทดสอบบนถนนเรียบ", "p": "สูง"}, {"n": "พวงมาลัยไม่มีอาการสั่นที่ความเร็วสูง", "h": "", "p": "สูง"}, {"n": "เบรกจับนุ่ม เป็นเส้นตรง ไม่มีเสียงครูด ไม่สั่น", "h": "เบรกจากความเร็วปานกลาง", "p": "สูง"}, {"n": "ระบบ Regenerative Brake ทำงานทั้ง 2 ระดับ", "h": "สลับโหมดทดสอบ", "p": "กลาง"}, {"n": "โหมดการขับขี่ (Eco / Normal / Sport) เปลี่ยนแล้วรู้สึกต่างจริง", "h": "", "p": "กลาง"}, {"n": "ไม่มีเสียงลมรั่วจากขอบประตู/กระจกที่ความเร็วสูง", "h": "ขับความเร็ว 80-100 กม./ชม.", "p": "กลาง"}]}, {"t": "11. อุปกรณ์ติดรถและของแถม", "i": [{"n": "กุญแจสำรองครบตามจำนวนที่ระบุ", "h": "ปกติ 2 ดอก + บัตร", "p": "สูง"}, {"n": "ชุดเครื่องมือประจำรถ / ห่วงลากจูง ครบ", "h": "", "p": "กลาง"}, {"n": "สามเหลี่ยมฉุกเฉิน / เสื้อสะท้อนแสง (ถ้ามีในชุด)", "h": "", "p": "ต่ำ"}, {"n": "ฟิล์มกรองแสงติดเรียบร้อย ไม่มีฟองอากาศหรือฝุ่น", "h": "ส่องแสงตรวจทุกบาน", "p": "สูง"}, {"n": "กล้องติดรถยนต์ / อุปกรณ์เสริมที่สั่งเพิ่ม ติดตั้งและใช้งานได้", "h": "ทดสอบบันทึกจริง", "p": "สูง"}, {"n": "เครื่องชาร์จบ้าน (Wall Box) และนัดวันติดตั้ง ชัดเจน", "h": "ขอเอกสารยืนยัน", "p": "สูง"}, {"n": "ของแถมอื่น ๆ ได้รับครบตามใบจอง", "h": "เช็กทีละรายการ", "p": "สูง"}, {"n": "แจ้งนัดหมายเข้าเช็กระยะครั้งแรก และช่องทางติดต่อฉุกเฉิน", "h": "", "p": "กลาง"}]}, {"t": "12. ตรวจครั้งสุดท้ายก่อนเซ็นรับรถ", "i": [{"n": "ถ่ายรูป/วิดีโอรอบคันก่อนออกจากโชว์รูม", "h": "เก็บไว้เป็นหลักฐาน", "p": "สูง"}, {"n": "รายการที่ไม่ผ่านทั้งหมด ถูกบันทึกเป็นลายลักษณ์อักษรและมีผู้รับผิดชอบ", "h": "ขอสำเนาเก็บไว้ 1 ชุด", "p": "สูง"}, {"n": "มีกำหนดวันแก้ไขงานที่ค้างชัดเจน", "h": "ระบุวันที่ในเอกสาร", "p": "สูง"}, {"n": "ห้องเก็บของท้ายรถสะอาด แห้ง ไม่มีคราบน้ำ", "h": "ยกพื้นดูช่องใต้พื้น", "p": "กลาง"}, {"n": "ไม่มีไฟเตือนใด ๆ ค้างบนหน้าปัดก่อนออกรถ", "h": "", "p": "สูง"}]}];
+const INFO = ["วันที่ตรวจรับรถ","ชื่อผู้ซื้อ / ผู้ตรวจรับ","โชว์รูม / พนักงานขาย","เลขตัวถัง (VIN)","สีภายนอก / ภายใน","เลขไมล์ (กม.)","% แบตเตอรี่ (SOC)","วันที่ผลิต (สติกเกอร์ขอบประตู)","วันเริ่มรับประกันรถ / แบตเตอรี่"];
+const KEY = "pdi-atto3-v1";
+let S = {r:{}, n:{}, f:{}};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+let dirty = false, pushT = null, pushing = false, lastRemote = null;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} dirty = true; setSync("saving"); clearTimeout(pushT); pushT = setTimeout(push, 700); }
+
+const LBL = {ok:"ผ่าน", bad:"ไม่ผ่าน", wait:"รอแก้ไข"};
+let filter = "all";
+const catsEl = document.getElementById("cats");
+let idx = 0;
+const flat = [];
+DATA.forEach((c, ci) => {
+  const d = document.createElement("details");
+  d.className = "cat"; d.dataset.ci = ci;
+  const first = ci === 0;
+  if (first) d.open = true;
+  d.innerHTML = '<summary><span class="name"></span><span class="cnt"></span></summary>';
+  d.querySelector(".name").textContent = c.t;
+  c.i.forEach(it => {
+    idx++; const id = idx; flat.push({id, ci, it});
+    const el = document.createElement("div");
+    el.className = "item"; el.dataset.id = id;
+    el.innerHTML =
+      '<div class="nm"><span class="no">'+id+'</span><span class="tx"></span></div>'+
+      (it.h ? '<p class="how"></p>' : '')+
+      '<div class="acts">'+
+        '<button type="button" class="ok" data-v="ok">ผ่าน</button>'+
+        '<button type="button" class="bad" data-v="bad">ไม่ผ่าน</button>'+
+        '<button type="button" class="wait" data-v="wait">รอแก้</button>'+
+      '</div>'+
+      '<div class="sub"><button type="button" class="nbtn" data-note>โน้ต</button><button type="button" class="abtn" data-attach hidden>แนบรูป/ไฟล์</button></div>'+
+      '<div class="att"></div><p class="amsg" role="status" hidden></p>'+
+      '<textarea id="note-'+id+'" placeholder="บันทึกสิ่งที่ต้องแก้ไข / รายละเอียด" hidden></textarea>';
+    const tx = el.querySelector(".tx");
+    tx.textContent = it.n;
+    if (it.p === "สูง") { const s = document.createElement("span"); s.className="hi"; s.textContent="สำคัญ"; tx.appendChild(s); }
+    if (it.h) el.querySelector(".how").textContent = it.h;
+    d.appendChild(el);
+  });
+  const empty = document.createElement("div");
+  empty.className = "empty"; empty.hidden = true; empty.textContent = "ไม่มีรายการที่ตรงกับตัวกรองในหมวดนี้";
+  d.appendChild(empty);
+  catsEl.appendChild(d);
+});
+
+function paintItem(el){
+  const id = el.dataset.id, v = S.r[id];
+  el.classList.remove("s-ok","s-bad","s-wait");
+  if (v) el.classList.add("s-"+v);
+  el.querySelectorAll(".acts [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"));
+  const ta = el.querySelector("textarea");
+  ta.value = S.n[id] || "";
+  const nb = el.querySelector("[data-note]");
+  nb.classList.toggle("has", !!(S.n[id]));
+  if ((S.n[id] || v === "bad" || v === "wait") && ta.hidden && S.n[id]) ta.hidden = false;
+}
+
+function matches(id){
+  const v = S.r[id];
+  const f = flat[id-1];
+  if (filter === "todo") return !v;
+  if (filter === "bad") return v === "bad" || v === "wait";
+  if (filter === "high") return f.it.p === "สูง";
+  return true;
+}
+
+function summary(){
+  const total = flat.length;
+  let ok=0,bad=0,wait=0;
+  flat.forEach(f => { const v = S.r[f.id]; if (v==="ok") ok++; else if (v==="bad") bad++; else if (v==="wait") wait++; });
+  const done = ok+bad+wait, todo = total-done;
+  document.getElementById("pct").textContent = Math.round(done/total*100)+"%";
+  document.getElementById("bOk").style.width = ok/total*100+"%";
+  document.getElementById("bWait").style.width = wait/total*100+"%";
+  document.getElementById("bBad").style.width = bad/total*100+"%";
+  document.getElementById("stats").innerHTML =
+    '<span class="chip ok">ผ่าน '+ok+'</span><span class="chip bad">ไม่ผ่าน '+bad+'</span><span class="chip wait">รอแก้ '+wait+'</span><span class="chip">เหลือ '+todo+' / '+total+'</span>';
+  const v = document.getElementById("verdict");
+  v.className = "verdict";
+  let msg;
+  if (done === 0) msg = "แตะ ผ่าน / ไม่ผ่าน / รอแก้ ในแต่ละรายการ ตรวจเสร็จแล้วสถานะการรับรถจะขึ้นที่นี่";
+  else if (bad > 0) { msg = "ยังไม่ควรเซ็นรับรถ: มี "+bad+" รายการไม่ผ่าน ให้โชว์รูมแก้และบันทึกเป็นลายลักษณ์อักษรก่อน"; v.classList.add("bad"); }
+  else if (todo > 0) msg = "ตรวจแล้ว "+done+" จาก "+total+" รายการ ยังเหลืออีก "+todo+" รายการ";
+  else if (wait > 0) { msg = "รับรถได้ แต่มี "+wait+" รายการรอแก้ไข ต้องระบุวันนัดแก้ในเอกสารก่อนเซ็น"; v.classList.add("wait"); }
+  else { msg = "ผ่านครบทุกรายการ รับรถได้"; v.classList.add("ok"); }
+  v.textContent = msg;
+}
+
+function refresh(){
+  document.querySelectorAll(".item").forEach(el => { paintItem(el); el.hidden = !matches(+el.dataset.id); });
+  document.querySelectorAll("details.cat").forEach(d => {
+    const ci = +d.dataset.ci, items = flat.filter(f => f.ci === ci);
+    const done = items.filter(f => S.r[f.id]).length;
+    d.querySelector(".cnt").textContent = done+"/"+items.length;
+    d.querySelector(".empty").hidden = items.some(f => matches(f.id));
+  });
+  summary();
+}
+
+catsEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const el = b.closest(".item"); if (!el) return;
+  const id = el.dataset.id;
+  if (b.dataset.v) {
+    if (S.r[id] === b.dataset.v) delete S.r[id]; else S.r[id] = b.dataset.v;
+    const ta = el.querySelector("textarea");
+    if ((S.r[id] === "bad" || S.r[id] === "wait") && ta.hidden) { ta.hidden = false; }
+    save(); paintItem(el); el.hidden = !matches(+id);
+    refresh();
+  } else if (b.hasAttribute("data-note")) {
+    const ta = el.querySelector("textarea"); ta.hidden = !ta.hidden; if (!ta.hidden) ta.focus();
+  }
+});
+catsEl.addEventListener("input", e => {
+  if (e.target.tagName !== "TEXTAREA") return;
+  const id = e.target.closest(".item").dataset.id;
+  const v = e.target.value; if (v) S.n[id] = v; else delete S.n[id];
+  e.target.closest(".item").querySelector("[data-note]").classList.toggle("has", !!v);
+  save();
+});
+
+document.querySelector(".seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  if (filter !== "all") document.querySelectorAll("details.cat").forEach(d => d.open = true);
+  refresh();
+});
+
+const fEl = document.getElementById("fields");
+INFO.forEach((l, i) => {
+  const w = document.createElement("div"); w.className = "fld";
+  const lab = document.createElement("label"); lab.htmlFor = "f"+i; lab.textContent = l;
+  const inp = document.createElement("input"); inp.id = "f"+i; inp.type = "text"; inp.autocomplete = "off";
+  inp.value = S.f[i] || "";
+  inp.addEventListener("input", () => { S.f[i] = inp.value; save(); });
+  w.append(lab, inp); fEl.appendChild(w);
+});
+
+const rr = document.getElementById("resetRow");
+function showReset(){
+  rr.innerHTML = '<button type="button" class="link" id="rs">ล้างผลทั้งหมดเพื่อเริ่มตรวจคันใหม่</button>';
+  document.getElementById("rs").onclick = () => {
+    rr.innerHTML = '<span style="font-size:14px">ล้างผลและโน้ตทั้งหมด?</span><button type="button" class="danger" id="yes">ล้างเลย</button><button type="button" class="link" id="no">ยกเลิก</button>';
+    document.getElementById("yes").onclick = () => { S = {r:{}, n:{}, f:{}}; save(); document.querySelectorAll("#fields input").forEach(i => i.value=""); document.querySelectorAll("textarea").forEach(t => {t.value=""; t.hidden=true;}); refresh(); showReset(); };
+    document.getElementById("no").onclick = showReset;
+  };
+}
+showReset();
+refresh();
+
+// ---------- Cloud (Supabase): shared state + attachments ----------
+const SB_URL = "https://yqtuytwekrefcqqloxoq.supabase.co";
+const SB_KEY = "sb_publishable_XLd9VK8YI9vlF_c0Ou8n5Q_Eb8sjTdF";
+const BUCKET = "pdi-files";
+const sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:false, autoRefreshToken:false}}) : null;
+const syncEl = document.getElementById("sync");
+function setSync(s){
+  syncEl.textContent = s==="ok" ? "ซิงก์แล้ว" : s==="saving" ? "กำลังบันทึก…" : s==="off" ? "ยังไม่ได้เชื่อมต่อระบบกลาง ผลบันทึกในเครื่องนี้เท่านั้น" : "ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ";
+  syncEl.className = "sync " + s;
+}
+function applyState(){
+  document.querySelectorAll("#fields input").forEach((inp, i) => { inp.value = S.f[i] || ""; });
+  refresh();
+}
+async function push(){
+  if (!sb) return;
+  if (pushing) { clearTimeout(pushT); pushT = setTimeout(push, 500); return; }
+  pushing = true;
+  const snap = JSON.stringify(S);
+  try {
+    const ts = new Date().toISOString();
+    const r = await sb.from("pdi_state").upsert({id:"main", data:JSON.parse(snap), updated_at:ts});
+    if (r.error) throw r.error;
+    lastRemote = Date.parse(ts);
+    if (JSON.stringify(S) === snap) { dirty = false; setSync("ok"); }
+    else { clearTimeout(pushT); pushT = setTimeout(push, 300); }
+  } catch(e) { setSync("err"); clearTimeout(pushT); pushT = setTimeout(push, 8000); }
+  pushing = false;
+}
+async function pull(){
+  if (!sb || dirty || pushing) return;
+  const a = document.activeElement;
+  if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return;
+  const r = await sb.from("pdi_state").select("data,updated_at").eq("id","main").maybeSingle();
+  if (r.error) { setSync("err"); return; }
+  if (!r.data) {
+    if (Object.keys(S.r).length || Object.keys(S.n).length || Object.keys(S.f).length) { dirty = true; push(); }
+    else setSync("ok");
+    return;
+  }
+  const ms = Date.parse(r.data.updated_at);
+  if (ms !== lastRemote) {
+    lastRemote = ms;
+    const d = r.data.data || {};
+    S = {r:d.r||{}, n:d.n||{}, f:d.f||{}};
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+    applyState();
+  }
+  setSync("ok");
+}
+
+// ---------- Attachments ----------
+const ATT = {can:!!sb, list:[], confirm:null, sig:""};
+const MAXPX = 1600, MAXBYTES = 20*1024*1024;
+function fmt(n){ return n>=1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB"; }
+function msgEl(scope){ return scope==="doc" ? document.getElementById("docMsg") : document.querySelector('.item[data-id="'+scope+'"] .amsg'); }
+function setMsg(scope, text, err){ const e = msgEl(scope); if(!e) return; e.textContent = text||""; e.hidden = !text; e.classList.toggle("err", !!err); }
+function errText(e){
+  const c = e && e.code;
+  if (c==="unsupported_type") return "รองรับเฉพาะรูปภาพและ PDF ถ้าเป็นไฟล์ Word/Excel ให้บันทึกเป็น PDF ก่อน";
+  if (c==="too_large") return "ไฟล์ใหญ่เกิน 20 MB";
+  return "ทำรายการไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง";
+}
+function sbCode(err){
+  const m = ((err && (err.message||"")) + " " + (err && err.statusCode || "")).toLowerCase();
+  if (m.indexOf("exceed")>=0 || m.indexOf("too large")>=0 || m.indexOf("413")>=0) return "too_large";
+  if (m.indexOf("mime")>=0 || m.indexOf("not supported")>=0 || m.indexOf("415")>=0) return "unsupported_type";
+  return "other";
+}
+
+function attNode(a){
+  const d = a.d;
+  const w = document.createElement("div"); w.className = "at";
+  const main = document.createElement("a");
+  if (d.url) { main.href = d.url; main.target = "_blank"; main.rel = "noopener"; }
+  if ((d.ct||"").indexOf("image/")===0) {
+    main.className = "th";
+    if (d.url) {
+      const im = document.createElement("img");
+      im.src = d.url; im.alt = d.name || "รูปแนบ"; im.loading = "lazy";
+      im.onerror = () => { main.replaceChildren(); const n = document.createElement("span"); n.className="nofile"; n.textContent="ไฟล์ไม่แสดง"; main.appendChild(n); };
+      main.appendChild(im);
+    } else { const n = document.createElement("span"); n.className="nofile"; n.textContent="ไฟล์ไม่แสดง"; main.appendChild(n); }
+  } else {
+    main.className = "fl";
+    main.textContent = (d.name || "เอกสาร")+" · "+fmt(d.size||0);
+  }
+  w.appendChild(main);
+  if (ATT.can) {
+    if (ATT.confirm === a.key) {
+      const cf = document.createElement("div"); cf.className = "cf";
+      const t = document.createElement("span"); t.textContent = "ลบไฟล์นี้?";
+      const y = document.createElement("button"); y.type="button"; y.className="danger"; y.textContent="ลบ"; y.dataset.delYes = a.key;
+      const n = document.createElement("button"); n.type="button"; n.textContent="ยกเลิก"; n.dataset.delNo = "1";
+      cf.append(t, y, n); w.appendChild(cf);
+    } else {
+      const x = document.createElement("button"); x.type="button"; x.className="xdel"; x.textContent="✕"; x.setAttribute("aria-label","ลบไฟล์"); x.dataset.del = a.key;
+      w.appendChild(x);
+    }
+  }
+  return w;
+}
+
+function renderAtt(){
+  const g = {};
+  ATT.list.forEach(a => { (g[a.d.scope] = g[a.d.scope] || []).push(a); });
+  document.querySelectorAll(".item").forEach(el => {
+    const arr = g[el.dataset.id] || [];
+    el.querySelector(".att").replaceChildren(...arr.map(attNode));
+    const b = el.querySelector("[data-attach]");
+    b.hidden = !ATT.can;
+    b.textContent = "แนบรูป/ไฟล์" + (arr.length ? " ("+arr.length+")" : "");
+    b.classList.toggle("has", arr.length > 0);
+  });
+  const docs = g["doc"] || [];
+  document.getElementById("docAtt").replaceChildren(...docs.map(attNode));
+  document.getElementById("docCnt").textContent = docs.length ? docs.length+" ไฟล์" : "";
+  document.getElementById("docBtn").hidden = !ATT.can;
+}
+function setHint(t){ const e = document.getElementById("attHint"); e.textContent = t||""; e.hidden = !t; }
+
+let urlCache = {}, urlAt = 0;
+async function loadAtt(force){
+  if (!sb) return;
+  const r = await sb.from("attachments").select("*").order("created_at", {ascending:true}).limit(1000);
+  if (r.error) { setHint("อ่านรายการไฟล์แนบไม่ได้ในตอนนี้"); return; }
+  const rows = r.data || [];
+  const stale = Date.now() - urlAt > 45*60*1000;
+  const need = (stale ? rows : rows.filter(x => !urlCache[x.path])).map(x => x.path);
+  if (need.length) {
+    const s = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+    (s.data || []).forEach(x => { if (x.signedUrl) urlCache[x.path] = x.signedUrl; });
+    urlAt = Date.now();
+  }
+  setHint("");
+  const list = rows.map(x => ({key:x.id, d:{scope:x.scope, name:x.name, ct:x.content_type, size:x.size_bytes, path:x.path, url:urlCache[x.path]||""}}));
+  const sig = list.map(a => a.key+(a.d.url?"1":"0")).join(",") + "|" + urlAt;
+  if (force || sig !== ATT.sig) { ATT.list = list; ATT.sig = sig; renderAtt(); }
+}
+
+async function prep(file){
+  const t = (file.type||"").toLowerCase();
+  const ext = (file.name.split(".").pop()||"").toLowerCase();
+  if (t==="application/pdf" || ext==="pdf") return {blob:file, name:file.name, type:"application/pdf"};
+  if (t==="image/gif") return {blob:file, name:file.name, type:"image/gif"};
+  if (t.indexOf("image/")===0 || ["heic","heif","jpg","jpeg","png","webp"].indexOf(ext)>=0) {
+    try {
+      const bmp = await createImageBitmap(file, {imageOrientation:"from-image"});
+      const s = Math.min(1, MAXPX/Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width*s), h = Math.round(bmp.height*s);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h); ctx.drawImage(bmp,0,0,w,h);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
+      if (!blob) throw new Error("x");
+      return {blob, name:file.name.replace(/\.[^.]+$/,"")+".jpg", type:"image/jpeg"};
+    } catch(e) {
+      if (["image/jpeg","image/png","image/webp"].indexOf(t)>=0) return {blob:file, name:file.name, type:t};
+      throw {code:"unsupported_type"};
+    }
+  }
+  throw {code:"unsupported_type"};
+}
+
+const EXT = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","application/pdf":"pdf"};
+let pickScope = null, busy = false;
+async function handleFiles(files, scope){
+  if (busy || !ATT.can) return;
+  busy = true;
+  let okN = 0, lastErr = null;
+  for (let i = 0; i < files.length; i++) {
+    setMsg(scope, "กำลังอัปโหลด "+(i+1)+"/"+files.length+" …", false);
+    try {
+      const p = await prep(files[i]);
+      if (p.blob.size > MAXBYTES) throw {code:"too_large"};
+      const uid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2);
+      const path = String(scope)+"/"+uid+"."+(EXT[p.type]||"bin");
+      const up = await sb.storage.from(BUCKET).upload(path, p.blob, {contentType:p.type, upsert:false});
+      if (up.error) throw {code:sbCode(up.error)};
+      const ins = await sb.from("attachments").insert({scope:String(scope), name:p.name, path:path, content_type:p.type, size_bytes:p.blob.size});
+      if (ins.error) { try { await sb.storage.from(BUCKET).remove([path]); } catch(_){} throw {code:"other"}; }
+      okN++;
+    } catch(e) { lastErr = e; }
+  }
+  busy = false;
+  await loadAtt(true);
+  if (lastErr) setMsg(scope, (okN ? "แนบสำเร็จ "+okN+" ไฟล์ แต่ " : "")+errText(lastErr), true);
+  else { setMsg(scope, "แนบสำเร็จ "+okN+" ไฟล์", false); setTimeout(() => setMsg(scope, ""), 3000); }
+}
+
+const pick = document.getElementById("fpick");
+pick.addEventListener("change", () => {
+  const files = Array.from(pick.files || []); pick.value = "";
+  if (files.length && pickScope) handleFiles(files, pickScope);
+});
+document.getElementById("docBtn").addEventListener("click", () => { pickScope = "doc"; pick.click(); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-attach")) { pickScope = b.closest(".item").dataset.id; pick.click(); return; }
+  if (b.dataset.del) { ATT.confirm = b.dataset.del; renderAtt(); return; }
+  if (b.dataset.delNo) { ATT.confirm = null; renderAtt(); return; }
+  if (b.dataset.delYes) {
+    const a = ATT.list.find(x => x.key === b.dataset.delYes); ATT.confirm = null;
+    if (!a) { renderAtt(); return; }
+    try {
+      const r1 = await sb.storage.from(BUCKET).remove([a.d.path]); if (r1.error) throw r1.error;
+      const r2 = await sb.from("attachments").delete().eq("id", a.key); if (r2.error) throw r2.error;
+      await loadAtt(true);
+    } catch(err) { setMsg(a.d.scope, errText({}), true); renderAtt(); }
+  }
+});
+
+if (!sb) {
+  setSync("off");
+  ATT.can = false;
+  setHint("เชื่อมต่อระบบเก็บไฟล์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วโหลดหน้าใหม่");
+  renderAtt();
+} else {
+  setSync("saving");
+  renderAtt();
+  pull().then(() => loadAtt(true));
+  setInterval(() => { if (!document.hidden && !busy) { pull(); loadAtt(false); } }, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { pull(); loadAtt(false); } });
+}
+</script>
+</body>
+</html>
