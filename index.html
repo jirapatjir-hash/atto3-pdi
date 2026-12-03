@@ -94,7 +94,10 @@ details.cat[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .amsg{margin:8px 0 0 32px;font-size:13px;color:var(--muted)}
 .amsg.err{color:var(--bad)}
 #docMsg{margin-left:0}
-.sync{font-size:12px;color:var(--muted);margin-top:4px}
+.sync{font-size:12px;color:var(--muted)}
+.syncrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.savebtn{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 18px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-fg);cursor:pointer;white-space:nowrap}
+.savebtn[disabled]{opacity:.6}
 .sync.err,.sync.off{color:var(--bad)}
 .nofile{display:grid;place-items:center;height:100%;font-size:12px;color:var(--muted);padding:6px;text-align:center}
 textarea{display:block;width:calc(100% - 32px);margin:8px 0 0 32px;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:64px;resize:vertical}
@@ -117,7 +120,7 @@ textarea{display:block;width:calc(100% - 32px);margin:8px 0 0 32px;font:inherit;
   <div class="row"><h1>ตรวจรับ BYD ATTO 3 Premium</h1><span class="pct" id="pct">0%</span></div>
   <div class="bar" aria-hidden="true"><i class="b-ok" id="bOk"></i><i class="b-wait" id="bWait"></i><i class="b-bad" id="bBad"></i></div>
   <div class="stats" id="stats"></div>
-  <div class="sync" id="sync" role="status"></div>
+  <div class="syncrow"><div class="sync" id="sync" role="status"></div><button type="button" class="savebtn" id="saveBtn">บันทึก</button></div>
 </div></header>
 
 <div class="wrap">
@@ -520,6 +523,23 @@ document.addEventListener("click", async e => {
       await loadAtt(true);
     } catch(err) { setMsg(a.d.scope, errText({}), true); renderAtt(); }
   }
+});
+
+const saveBtn = document.getElementById("saveBtn");
+saveBtn.addEventListener("click", async () => {
+  if (!sb) { setSync("off"); return; }
+  saveBtn.disabled = true; saveBtn.textContent = "กำลังบันทึก…";
+  clearTimeout(pushT); dirty = true; setSync("saving");
+  let n = 0; while (pushing && n++ < 20) await new Promise(r => setTimeout(r, 250));
+  await push();
+  saveBtn.disabled = false;
+  if (!dirty) {
+    const d = new Date();
+    syncEl.textContent = "บันทึกแล้ว " + d.toLocaleTimeString("th-TH", {hour:"2-digit", minute:"2-digit"});
+    syncEl.className = "sync ok";
+    saveBtn.textContent = "บันทึกแล้ว ✓";
+    setTimeout(() => { saveBtn.textContent = "บันทึก"; }, 2000);
+  } else { saveBtn.textContent = "บันทึก"; }
 });
 
 if (!sb) {
